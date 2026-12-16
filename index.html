@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backend Engineering Course</title>
+<style>
+:root{--bg:#0c0913;--bg2:#241a3d;--card:rgba(32,23,54,.72);--line:rgba(167,139,250,.28);--tx:#ece7f7;--mu:#a79fbd;--ac:#8b6cf0;--ac2:#cbb8ff;--code:#07050d;--ok:#8be0b0;--ft:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+:root[data-theme=light]{--bg:#e9e5f1;--bg2:#cfc6e6;--card:rgba(255,255,255,.7);--line:rgba(91,63,170,.25);--tx:#1d1530;--mu:#5d5473;--ac:#6a45d6;--ac2:#4b2fa8;--ok:#17724a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:120px}
+body{margin:0;font:16px/1.6 var(--ft);color:var(--tx);background:var(--bg);min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(60% 45% at 15% 0%,var(--bg2),transparent 70%),radial-gradient(50% 40% at 90% 35%,rgba(139,108,240,.22),transparent 70%),radial-gradient(70% 50% at 40% 100%,rgba(88,60,160,.25),transparent 70%)}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--ac2)}
+:focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:.6rem 1.1rem;text-decoration:none;display:inline-block;font-weight:600}
+.btn:hover{filter:brightness(1.12)}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:.4rem .7rem}
+#welcome{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.5rem}
+.wbox{max-width:30rem;width:100%}
+.wbox h1{font-size:clamp(2.2rem,9vw,3.4rem);line-height:1.05;margin:0 0 1rem;letter-spacing:-.02em;font-weight:700}
+.wbox p{color:var(--mu);margin:0 0 1.5rem}
+.wbox input{width:100%;padding:.85rem 1rem;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit;margin-bottom:.8rem}
+.wbox .btn{width:100%;padding:.85rem}
+#app{display:none}
+header{position:sticky;top:0;z-index:5;background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:.6rem 1rem .5rem}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:.5rem;max-width:56rem;margin:0 auto}
+.hrow b{font-size:1.05rem}
+.hrow small{color:var(--mu);margin-left:.4rem}
+.hrow small button{background:none;border:0;color:var(--ac2);text-decoration:underline;padding:0;font-size:inherit}
+nav{max-width:56rem;margin:.4rem auto;display:flex;flex-wrap:wrap;gap:.2rem 1rem;font-size:.92rem}
+nav a{color:var(--mu);text-decoration:none}
+nav a:hover{color:var(--ac2)}
+.bar{max-width:56rem;margin:0 auto;display:flex;align-items:center;gap:.6rem;font-size:.82rem;color:var(--mu)}
+.track{flex:1;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.fill{height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .4s}
+main{max-width:56rem;margin:0 auto;padding:1.5rem 1rem 4rem}
+h2{font-size:1.8rem;margin:2.5rem 0 .4rem;letter-spacing:-.01em}
+.intro{color:var(--mu);max-width:42rem;margin:0 0 1.2rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.1rem 1.2rem;margin-bottom:1rem;backdrop-filter:blur(6px)}
+.card h3{margin:0 0 .25rem;font-size:1.2rem}
+.card .sub{color:var(--mu);margin:0 0 .7rem}
+.why{border-left:3px solid var(--ac);padding:.1rem .8rem;margin:.7rem 0;color:var(--tx);font-size:.95rem}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:.8rem;flex-wrap:wrap}
+.cnt{font-size:.85rem;color:var(--ac2)}
+details.sec>summary{cursor:pointer;color:var(--ac2);margin-top:.5rem;font-weight:600;list-style:none}
+details.sec>summary::-webkit-details-marker{display:none}
+.topic{border-top:1px solid var(--line);margin-top:.6rem;padding-top:.5rem}
+.topic>summary{cursor:pointer;display:flex;align-items:center;gap:.6rem;list-style:none}
+.topic>summary::-webkit-details-marker{display:none}
+.topic input{width:1.15rem;height:1.15rem;accent-color:var(--ac);flex:none}
+.topic.done>summary span{color:var(--mu);text-decoration:line-through}
+.lbl{font-size:.82rem;color:var(--mu);margin:.7rem 0 .25rem}
+pre{margin:0;background:var(--code);color:#e6defa;border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem;overflow-x:auto;font:.86rem/1.55 var(--mono)}
+pre.out{color:var(--ok)}
+.proj{border-top:1px solid var(--line);margin-top:1rem;padding-top:.8rem}
+.proj h4{margin:0 0 .3rem;font-size:1.05rem;color:var(--ac2)}
+.proj p{margin:.2rem 0}
+.proj ul{margin:.2rem 0 0;padding-left:1.2rem;color:var(--tx)}
+.sol{margin:.9rem 0 .6rem}
+.confirm{border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem;margin-top:.5rem}
+.confirm .btn,.confirm .ghost{margin:.2rem .3rem 0 0}
+.sol pre{margin-top:.6rem}
+.pdone{display:flex;align-items:center;gap:.6rem;margin-top:.8rem;font-weight:600}
+.pdone input{width:1.15rem;height:1.15rem;accent-color:var(--ac)}
+[hidden]{display:none!important}
+.opt{font-size:.7rem;font-weight:600;color:var(--ac2);border:1px solid var(--line);border-radius:99px;padding:.1rem .5rem;margin-left:.4rem;vertical-align:middle}
+.lesson .lh{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin-bottom:.7rem}
+.lesson .lh h3{margin:0;flex:1;font-size:1.1rem}
+.tag{font-size:.72rem;font-weight:600;border:1px solid var(--line);border-radius:99px;padding:.1rem .6rem;color:var(--ac2)}
+.ldone{display:flex;align-items:center;gap:.4rem;font-size:.9rem}
+.ldone input{width:1.1rem;height:1.1rem;accent-color:var(--ac)}
+.split{display:grid;gap:1rem}
+@media(min-width:780px){.split{grid-template-columns:1fr 1fr}}
+.lft p{margin:.4rem 0}
+.lft code{font:.88em var(--mono);background:var(--code);color:#e6defa;padding:.05rem .35rem;border-radius:5px}
+.rgt{min-width:0}
+pre.base{border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom:0}
+textarea{width:100%;display:block;background:var(--code);color:#e6defa;border:1px solid var(--line);border-radius:0 0 10px 10px;padding:.5rem .9rem;font:.86rem/1.55 var(--mono);resize:vertical}
+.btns{display:flex;gap:.5rem;flex-wrap:wrap;margin:.7rem 0}
+.term{margin-top:.6rem;background:#04030a;color:#b8f5cf;border-color:var(--ac)}
+.msg{margin:.4rem 0;font-weight:600}.msg.ok{color:var(--ok)}.msg.no{color:#f0a3b8}
+.soon{opacity:.85}
+footer{text-align:center;color:var(--mu);padding:2rem 1rem}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.fill{transition:none}}
+</style>
+</head>
+<body>
+
+<section id="welcome">
+  <div class="wbox">
+    <h1>Welcome to the course</h1>
+    <p>You’re about to learn how the backend of the internet works: Python, databases, and your first real API. Take it at your own pace. First, what should I call you?</p>
+    <input id="nameIn" type="text" placeholder="Your name" maxlength="30" autocomplete="given-name" aria-label="Your name">
+    <button class="btn" id="startBtn">Start the course</button>
+  </div>
+</section>
+
+<div id="app">
+  <header>
+    <div class="hrow">
+      <div><b id="hey"></b><small><button id="notYou">not you?</button></small></div>
+      <button class="ghost" id="themeBtn" aria-label="Switch light or dark mode">Light mode</button>
+    </div>
+    <nav><a href="#p1">Phase 1: Python</a><a href="#p2">Phase 2: SQL</a><a href="#p3">Phase 3: FastAPI</a><a href="#p4">Phase 4: PostgreSQL</a><a href="#p5">Phase 5: Git</a><a href="#p6">Phase 6: Authentication</a><a href="#p7">Phase 7: Security</a><a href="#p8">Phase 8: Docker</a></nav>
+    <div class="bar"><div class="track"><div class="fill" id="fill"></div></div><span id="pct">0%</span></div>
+  </header>
+  <main>
+    <h2 id="p1">Phase 1: Python</h2>
+    <p class="intro" id="p1intro"></p>
+    <div id="sections"></div>
+
+    <h2 id="p2">Phase 2: SQL</h2>
+    <p class="intro" id="p2intro"></p>
+    <div class="card"><h3>The sample tables</h3><p class="sub">Every example in this phase runs on these two tables.</p><pre>users\nid | name | age  | city\n1  | Ana  | 25   | Lima\n2  | Ben  | 31   | Oslo\n3  | Cara | 19   | Lima\n4  | Dev  | NULL | Oslo\n\norders\nid | user_id | total\n1  | 1       | 40\n2  | 1       | 25\n3  | 2       | 60\n4  | 3       | 15</pre></div>
+    <div id="sections2"></div>
+
+    <h2 id="p3">Phase 3: APIs with FastAPI</h2>
+    <p class="intro" id="p3intro"></p>
+    <p class="cnt" id="fcount"></p>
+    <div id="lessons"></div>
+
+    <h2 id="p4">Phase 4: PostgreSQL</h2>
+    <p class="intro" id="p4intro"></p>
+    <div id="sections4"></div>
+
+    <h2 id="p5">Phase 5: Git</h2>
+    <p class="intro" id="p5intro"></p>
+    <div id="sections5"></div>
+
+    <h2 id="p6">Phase 6: Authentication</h2>
+    <p class="intro" id="p6intro"></p>
+    <p class="cnt" id="f6count"></p>
+    <div id="lessons6"></div>
+
+    <h2 id="p7">Phase 7: Security</h2>
+    <p class="intro" id="p7intro"></p>
+    <p class="cnt" id="f7count"></p>
+    <div id="lessons7"></div>
+
+    <h2 id="p8">Phase 8: Docker</h2>
+    <p class="intro" id="p8intro"></p>
+    <div id="sections8"></div>
+  </main>
+  <footer id="foot"></footer>
+</div>
+
+<script>
+var URL_PY="https://coddy.tech/landing/python";
+var SECTIONS=[
+{ph:1,id:"s1",title:"Section 1: Python Fundamentals",sub:"Build a strong foundation with essential concepts and basic skills.",why:"Every backend is just Python code reading input, making decisions, and returning data. These basics are the words you’ll write all day.",t:[
+["Variables",'name = "§"\nprint(name)',"§"],
+["Operators",'print(7 // 2, 7 % 2)',"3 1"],
+["Decision making",'age = 20\nif age >= 18:\n    print("adult")\nelse:\n    print("minor")',"adult"],
+["Basic input and output",'print("Hi,", "§")',"Hi, §"],
+["Loops",'for i in range(3):\n    print(i)',"0\n1\n2"],
+["Functions",'def greet(n):\n    return "Hey " + n\n\nprint(greet("§"))',"Hey §"],
+["Lists",'nums = [1, 2, 3]\nnums.append(4)\nprint(nums)',"[1, 2, 3, 4]"],
+["Advanced lists",'nums = [3, 1, 2]\nprint(sorted(nums), nums[1:])',"[1, 2, 3] [1, 2]"],
+["Iterating over sequences",'for i, c in enumerate("hi"):\n    print(i, c)',"0 h\n1 i"]]},
+{ph:1,id:"s2",title:"Section 2: Python Logic and Flow",sub:"Develop problem-solving skills and create dynamic, interactive programs.",why:"Dictionaries become the JSON your API sends, and error handling decides what happens when a request goes wrong.",t:[
+["Variable tricks",'a, b = 1, 2\na, b = b, a\nprint(a, b)',"2 1"],
+["Dictionaries",'user = {"name": "§"}\nprint(user)',"{'name': '§'}"],
+["Sets",'print({1, 2, 2, 3})',"{1, 2, 3}"],
+["Advanced decisions",'x = 5\nprint("big" if x > 3 else "small")',"big"],
+["Data aggregation",'n = [4, 8, 6]\nprint(sum(n), max(n))',"18 8"],
+["List comprehensions",'print([x * 2 for x in range(3)])',"[0, 2, 4]"],
+["Advanced functions",'sq = lambda x: x * x\nprint(sq(4))',"16"],
+["Error handling",'try:\n    int("abc")\nexcept ValueError:\n    print("bad number")',"bad number"],
+["Higher-order functions",'print(list(map(str.upper, ["a", "b"])))',"['A', 'B']"]]},
+{ph:1,id:"s3",title:"Section 3: Object-Oriented Python",sub:"Discover how to organize code with classes, objects, and reusable structures.",why:"Classes become your data models, and decorators are exactly how FastAPI turns a function into an endpoint.",t:[
+["OOP fundamentals",'class User:\n    def __init__(self, name):\n        self.name = name\n\nprint(User("§").name)',"§"],
+["Decorators",'def loud(f):\n    return lambda: f().upper()\n\n@loud\ndef hi():\n    return "hi"\n\nprint(hi())',"HI"],
+["Class properties",'class A:\n    @property\n    def x(self):\n        return 5\n\nprint(A().x)',"5"],
+["Inheritance",'class A:\n    def hi(self):\n        return "A"\n\nclass B(A):\n    pass\n\nprint(B().hi())',"A"],
+["Polymorphism",'class Dog:\n    def speak(self):\n        return "woof"\n\nclass Cat:\n    def speak(self):\n        return "meow"\n\nfor a in (Dog(), Cat()):\n    print(a.speak())',"woof\nmeow"],
+["Encapsulation",'class Acct:\n    def __init__(self):\n        self.__bal = 10\n    def get(self):\n        return self.__bal\n\nprint(Acct().get())',"10"],
+["Special methods",'class P:\n    def __str__(self):\n        return "P!"\n\nprint(P())',"P!"],
+["Advanced OOP",'class A:\n    @staticmethod\n    def hi():\n        return "hi"\n\nprint(A.hi())',"hi"],
+["args and kwargs",'def f(*a, **k):\n    print(a, k)\n\nf(1, 2, x=3)',"(1, 2) {'x': 3}"],
+["Design patterns",'class Config:\n    _inst = None\n    def __new__(c):\n        if c._inst is None:\n            c._inst = super().__new__(c)\n        return c._inst\n\nprint(Config() is Config())',"True"]]}
+];
+var S={name:"",theme:"",done:{}};
+function load(){try{var d=JSON.parse(localStorage.getItem("bec")||"{}");S.name=d.name||"";S.theme=d.theme||"";S.done=d.done||{}}catch(e){}}
+function save(){try{localStorage.setItem("bec",JSON.stringify({name:S.name,theme:S.theme,done:S.done}))}catch(e){}}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function nm(s){return esc(s).split("§").join(esc(S.name))}
+function theme(t){
+  if(!t){t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}
+  document.documentElement.setAttribute("data-theme",t);
+  document.getElementById("themeBtn").textContent=t==="dark"?"Light mode":"Dark mode";
+}
+function render(){
+  document.getElementById("hey").textContent="Hey "+S.name;
+  document.getElementById("p1intro").textContent="Alright "+S.name+", before we touch a server you need to speak the language. Work through each section on Coddy, then tick off every topic as you finish it. Open any topic below to preview the code and the output you should expect. Each section ends with a small project to prove you can use what you learned.";
+  document.getElementById("p2intro").textContent="Now the other half of a backend, "+S.name+": the database. Everything an app remembers lives in tables, and SQL is how you ask for it. Section 1 is required. Section 2 is extra credit, and it won’t count against your progress.";
+  document.getElementById("foot").textContent="Keep going, "+S.name+". The rest of the course is on its way.";
+  var H={1:"",2:"",4:"",5:"",8:""};
+  SECTIONS.forEach(function(sec){var h="";
+    var r=secCount(sec),n=r[0];
+    h+='<div class="card"><div class="top"><div><h3>'+sec.title+(sec.opt?' <small class="opt">Optional: extra credit</small>':'')+'</h3><p class="sub">'+sec.sub+'</p></div><span class="cnt" id="c-'+sec.id+'">'+n+' of '+r[1]+' done</span></div>';
+    h+='<div class="why">'+sec.why+'</div><a class="btn" href="'+(sec.url||URL_PY)+'" target="_blank" rel="noopener">Start on Coddy</a>';
+    h+='<details class="sec"><summary>Show topics</summary>';
+    sec.t.forEach(function(t,i){
+      var k=sec.id+i,d=S.done[k];
+      h+='<details class="topic'+(d?' done':'')+'"><summary><input type="checkbox" data-k="'+k+'" aria-label="Mark '+t[0]+' done"'+(d?' checked':'')+'><span>'+t[0]+'</span></summary>';
+      h+=(t[1]?'<div class="lbl">Example</div><pre>'+nm(t[1])+'</pre><div class="lbl">Expected output</div><pre class="out">'+nm(t[2])+'</pre>':'<div class="lbl">No preview for this one. Do it on Coddy.</div>')+'</details>';
+    });
+    h+='</details>'+(PROJECTS[sec.id]?projHtml(sec):"")+'</div>';H[sec.ph]+=h;
+  });
+  document.getElementById("sections").innerHTML=H[1];document.getElementById("sections2").innerHTML=H[2];
+  document.getElementById("sections4").innerHTML=H[4];
+  document.getElementById("sections5").innerHTML=H[5];
+  document.getElementById("sections8").innerHTML=H[8];
+  document.getElementById("p8intro").textContent="The last step, "+S.name+": packaging your app so it runs the same on every computer, so “it works on my machine” stops being an excuse. Coddy’s Docker course runs in a simulated terminal, so you’ll learn the commands and the Dockerfile syntax there. To run real containers later, you’ll need to install Docker on your own computer. Everything in this phase is required.";
+  document.getElementById("p5intro").textContent="Git is how you save your work, "+S.name+". It lets you undo a bad change without losing anything, try ideas on a separate branch, and share code with other people. Every project from here on will use it. Coddy’s course runs real Git commands in a browser terminal, and the examples below show what each command should print. Your commit codes (like 3f2a1bc) will look different.";
+  document.getElementById("p4intro").textContent="Real backends usually run on PostgreSQL, "+S.name+". Your SQL from Phase 2 carries over, and Postgres adds extra tools on top. The examples use the same users and orders tables as Phase 2, and each one starts fresh from them. Sections 1 and 3 are required. Section 2 is extra credit and won’t count against your progress.";
+  document.getElementById("lessons").innerHTML=LESSONS.map(function(L,i){return L.g?"":lessonHtml(L,i)}).join("");
+  document.getElementById("lessons6").innerHTML=LESSONS.map(function(L,i){return L.g===6?lessonHtml(L,i):""}).join("");
+  document.getElementById("p6intro").textContent="Every app needs to know who is calling, "+S.name+". These lessons cover the main ways to prove it: hashed passwords, Basic auth, cookies and sessions, tokens, JWT, and OAuth. The first 13 lessons are required. OpenID and SAML at the end are extra credit and won’t count against your progress.";
+  document.getElementById("lessons7").innerHTML=LESSONS.map(function(L,i){return L.g===7?lessonHtml(L,i):""}).join("");
+  document.getElementById("p7intro").textContent="A login system is only half the job, "+S.name+". Most real attacks go after the basics: plain HTTP, unsafe SQL, loose CORS settings, and secrets left in code. These eight lessons use the same split view as FastAPI, with the theory on the left and code on the right. Everything in this phase is required.";
+  document.getElementById("p3intro").textContent="Time to build, "+S.name+". Each lesson has the explanation on the left and the code on the right. Teach lessons run themselves when you press Run. Practice lessons give you working code and an empty spot at the bottom, where you write the new piece. Nothing to install: the terminal is a simulation that shows what a real server would print.";
+  progress();
+}
+SECTIONS.push(
+{ph:2,id:"q1",url:"https://coddy.tech/landing/sql",title:"Section 1: SQL Fundamentals",sub:"From your first query to joins and window functions. Required.",why:"Almost every API request ends in a query. WHERE finds one record among millions, and joins fetch a user and their orders in one go.",t:[
+["Databases and tables","SELECT name, city FROM users;","name | city\nAna | Lima\nBen | Oslo\nCara | Lima\nDev | Oslo"],
+["Conditions (AND, OR, NOT)","SELECT name FROM users\nWHERE city = 'Lima' AND age > 20;","name\nAna"],
+["Sorting","SELECT name, age FROM users\nORDER BY age DESC;","name | age\nBen | 31\nAna | 25\nCara | 19\nDev | NULL"],
+["Limiting","SELECT name FROM users\nORDER BY id LIMIT 2;","name\nAna\nBen"],
+["NULLs","SELECT name FROM users\nWHERE age IS NULL;","name\nDev"],
+["IN and BETWEEN","SELECT name FROM users\nWHERE city IN ('Oslo')\n  AND age BETWEEN 20 AND 40;","name\nBen"],
+["LIKE","SELECT name FROM users\nWHERE name LIKE 'C%';","name\nCara"],
+["Aliases","SELECT name AS person, age + 1 AS next_year\nFROM users WHERE id = 1;","person | next_year\nAna | 26"],
+["Math and date functions","SELECT ROUND(2.567, 1) AS r,\n  date('2026-12-16', '+7 days') AS d;","r | d\n2.6 | 2026-12-23"],
+["Built-in aggregates","SELECT COUNT(*) AS n, AVG(age) AS avg_age\nFROM users;","n | avg_age\n4 | 25.0"],
+["Grouping","SELECT city, COUNT(*) AS n\nFROM users GROUP BY city;","city | n\nLima | 2\nOslo | 2"],
+["Subqueries","SELECT name FROM users\nWHERE age > (SELECT AVG(age) FROM users);","name\nBen"],
+["Joins","SELECT u.name, o.total\nFROM users u\nJOIN orders o ON o.user_id = u.id;","name | total\nAna | 40\nAna | 25\nBen | 60\nCara | 15"],
+["Self joins","SELECT a.name, b.name AS same_city\nFROM users a\nJOIN users b ON a.city = b.city AND a.id < b.id;","name | same_city\nAna | Cara\nBen | Dev"],
+["UNION","SELECT city FROM users\nUNION\nSELECT 'Rome';","city\nLima\nOslo\nRome"],
+["WITH","WITH big AS (\n  SELECT * FROM orders WHERE total > 30\n)\nSELECT COUNT(*) AS n FROM big;","n\n2"],
+["Window functions, part 1 (ROW_NUMBER, RANK)","SELECT name,\n  ROW_NUMBER() OVER (ORDER BY age) AS rn\nFROM users WHERE age IS NOT NULL\nORDER BY rn;","name | rn\nCara | 1\nAna | 2\nBen | 3"],
+["Window functions, part 2 (LEAD, LAG, NTILE)","SELECT id, total,\n  LAG(total) OVER (ORDER BY id) AS prev\nFROM orders;","id | total | prev\n1 | 40 | NULL\n2 | 25 | 40\n3 | 60 | 25\n4 | 15 | 60"],
+["Project: Imaginary Products","",""],
+["Final recap challenges","",""]]},
+{ph:2,id:"q2",opt:1,url:"https://coddy.tech/landing/sql",title:"Section 2: Beyond the Basics",sub:"Reports and analytics queries. Optional.",why:"You can build a backend without these, but they’re how you write dashboards, leaderboards, and reports once your data grows.",t:[
+["CASE","SELECT name,\n  CASE WHEN age >= 21 THEN 'adult' ELSE 'young' END AS grp\nFROM users WHERE id < 4;","name | grp\nAna | adult\nBen | adult\nCara | young"],
+["COALESCE","SELECT name, COALESCE(age, 0) AS age\nFROM users WHERE id = 4;","name | age\nDev | 0"],
+["String functions","SELECT UPPER(name) AS up, LENGTH(name) AS len\nFROM users WHERE id = 1;","up | len\nANA | 3"],
+["Conditional aggregation and pivoting","SELECT SUM(city = 'Lima') AS lima,\n  SUM(city = 'Oslo') AS oslo\nFROM users;","lima | oslo\n2 | 2"],
+["Set operations (INTERSECT, EXCEPT)","SELECT name FROM users\nEXCEPT\nSELECT name FROM users WHERE city = 'Lima';","name\nBen\nDev"],
+["Recursive CTEs","WITH RECURSIVE n(x) AS (\n  SELECT 1\n  UNION ALL\n  SELECT x + 1 FROM n WHERE x < 3\n)\nSELECT x FROM n;","x\n1\n2\n3"],
+["Top-N per group","SELECT city, name, age FROM (\n  SELECT city, name, age,\n    ROW_NUMBER() OVER (PARTITION BY city ORDER BY age DESC) AS rn\n  FROM users WHERE age IS NOT NULL\n) WHERE rn = 1\nORDER BY city;","city | name | age\nLima | Ana | 25\nOslo | Ben | 31"],
+["Running totals","SELECT id, total,\n  SUM(total) OVER (ORDER BY id) AS running\nFROM orders;","id | total | running\n1 | 40 | 40\n2 | 25 | 65\n3 | 60 | 125\n4 | 15 | 140"]]}
+);
+SECTIONS.push(
+{ph:4,id:"g1",url:"https://coddy.tech/landing/postgresql",title:"Section 1: First Queries",sub:"Read, filter, and reshape data with Postgres. Required.",why:"Postgres is what most production backends run on. These are the everyday queries behind your API’s list and search endpoints.",t:[
+["SELECT","SELECT name, city FROM users;","name | city\nAna | Lima\nBen | Oslo\nCara | Lima\nDev | Oslo"],
+["Sorting and limiting","SELECT name, age FROM users\nORDER BY age DESC NULLS LAST\nLIMIT 2;","name | age\nBen | 31\nAna | 25"],
+["WHERE","SELECT name FROM users\nWHERE age >= 25;","name\nAna\nBen"],
+["AND and OR","SELECT name FROM users\nWHERE city = 'Oslo' OR age < 20\nORDER BY id;","name\nBen\nCara\nDev"],
+["NULL","SELECT name FROM users\nWHERE age IS NULL;","name\nDev"],
+["ILIKE","SELECT name FROM users\nWHERE name ILIKE 'a%';","name\nAna"],
+["Calculated columns","SELECT name, age * 12 AS months\nFROM users WHERE id = 1;","name | months\nAna | 300"],
+["DISTINCT","SELECT DISTINCT city FROM users\nORDER BY city;","city\nLima\nOslo"],
+["CASE","SELECT name,\n  CASE WHEN age >= 21 THEN 'adult' ELSE 'young' END AS grp\nFROM users WHERE id < 4\nORDER BY id;","name | grp\nAna | adult\nBen | adult\nCara | young"],
+["COALESCE","SELECT name, COALESCE(age, 0) AS age\nFROM users WHERE id = 4;","name | age\nDev | 0"],
+["Project: Catalog report","",""]]},
+{ph:4,id:"g2",opt:1,url:"https://coddy.tech/landing/postgresql",title:"Section 2: SQL Foundations",sub:"The Postgres-specific tools: types, dates, RETURNING, and transactions. Optional.",why:"Transactions are what keep a payment from half-completing, and RETURNING saves you a second query after every insert.",t:[
+["Casts with ::","SELECT '42'::int + 1 AS n;","n\n43"],
+["Numeric division","SELECT 7 / 2 AS whole,\n  ROUND(7 / 2.0, 1) AS rounded;","whole | rounded\n3 | 3.5"],
+["Booleans","SELECT name, age >= 21 AS adult\nFROM users WHERE id IN (1, 3)\nORDER BY id;","name | adult\nAna | t\nCara | f"],
+["Typed tables","CREATE TABLE pets (\n  id SERIAL PRIMARY KEY,\n  name TEXT NOT NULL,\n  born DATE\n);","CREATE TABLE"],
+["Dates and intervals","SELECT DATE '2026-12-16' + INTERVAL '7 days' AS next_week;","next_week\n2026-12-23 00:00:00"],
+["date_trunc","SELECT date_trunc('month', TIMESTAMP '2026-12-16 14:30') AS m;","m\n2026-12-01 00:00:00"],
+["Grouping with HAVING","SELECT city, COUNT(*) AS n\nFROM users\nGROUP BY city\nHAVING AVG(age) > 22;","city | n\nOslo | 2"],
+["INSERT, UPDATE, DELETE with RETURNING","INSERT INTO users (name, age, city)\nVALUES ('Eli', 40, 'Rome')\nRETURNING id, name;","id | name\n5 | Eli"],
+["Transactions","BEGIN;\nUPDATE users SET age = 99 WHERE id = 1;\nROLLBACK;\nSELECT age FROM users WHERE id = 1;","BEGIN\nUPDATE 1\nROLLBACK\nage\n25"]]},
+{ph:4,id:"g3",url:"https://coddy.tech/landing/postgresql",title:"Section 3: Connected Data",sub:"Join tables, rank rows, and store JSON. Required.",why:"This is daily backend work: combining tables for one response, ranking results, and storing flexible JSON.",t:[
+["JOIN and LEFT JOIN","SELECT u.name, COUNT(o.id) AS orders\nFROM users u\nLEFT JOIN orders o ON o.user_id = u.id\nGROUP BY u.name\nORDER BY u.name;","name | orders\nAna | 2\nBen | 1\nCara | 1\nDev | 0"],
+["Subqueries and EXISTS","SELECT name FROM users u\nWHERE EXISTS (\n  SELECT 1 FROM orders o\n  WHERE o.user_id = u.id AND o.total > 50\n);","name\nBen"],
+["CTEs","WITH spend AS (\n  SELECT user_id, SUM(total) AS s\n  FROM orders GROUP BY user_id\n)\nSELECT u.name, spend.s\nFROM users u JOIN spend ON spend.user_id = u.id\nORDER BY spend.s DESC;","name | s\nAna | 65\nBen | 60\nCara | 15"],
+["Window functions: ranks","SELECT name, age,\n  RANK() OVER (ORDER BY age DESC) AS r\nFROM users WHERE age IS NOT NULL\nORDER BY r;","name | age | r\nBen | 31 | 1\nAna | 25 | 2\nCara | 19 | 3"],
+["Window functions: running totals","SELECT id, total,\n  SUM(total) OVER (ORDER BY id) AS running\nFROM orders;","id | total | running\n1 | 40 | 40\n2 | 25 | 65\n3 | 60 | 125\n4 | 15 | 140"],
+["Window functions: LAG","SELECT id, total,\n  COALESCE(LAG(total) OVER (ORDER BY id), 0) AS prev\nFROM orders;","id | total | prev\n1 | 40 | 0\n2 | 25 | 40\n3 | 60 | 25\n4 | 15 | 60"],
+["JSONB","SELECT '{\"plan\": \"pro\", \"seats\": 3}'::jsonb ->> 'plan' AS plan;","plan\npro"],
+["Project: Customer report","",""]]}
+);
+SECTIONS.push(
+{ph:5,id:"h1",url:"https://coddy.tech/landing/git",title:"Version Control with Git",sub:"Track changes, branch, merge, undo mistakes, and work with remotes. Required.",why:"When you break your API at midnight, Git lets you go back to the version that worked. It’s also how every team shares code.",t:[
+["What Git is","git --version","git version 2.43.0"],
+["Setting your identity","git config --global user.name \"§\"\ngit config --global user.name","§"],
+["git init","git init","Initialized empty Git repository in /project/.git/"],
+["git status","git status","On branch main\n\nNo commits yet\n\nUntracked files:\n  (use \"git add <file>...\" to include in what will be committed)\n        notes.txt\n\nnothing added to commit but untracked files present (use \"git add\" to track)"],
+["Staging with git add","git add notes.txt\ngit status --short","A  notes.txt"],
+["git commit","git commit -m \"Add notes\"","[main (root-commit) 3f2a1bc] Add notes\n 1 file changed, 1 insertion(+)\n create mode 100644 notes.txt"],
+["git log","git log --oneline","3f2a1bc Add notes"],
+["git diff","git diff","diff --git a/notes.txt b/notes.txt\nindex 1b2c3d4..5e6f7a8 100644\n--- a/notes.txt\n+++ b/notes.txt\n@@ -1 +1,2 @@\n hello\n+world"],
+["git show","git show --stat --format=%s","Add notes\n\n notes.txt | 1 +\n 1 file changed, 1 insertion(+)"],
+[".gitignore","echo \"*.log\" > .gitignore\ngit status --short","?? .gitignore"],
+["Creating branches","git switch -c feature\ngit branch","Switched to a new branch 'feature'\n* feature\n  main"],
+["Merging","git switch main\ngit merge feature","Switched to branch 'main'\nUpdating 3f2a1bc..9d8e7f6\nFast-forward\n recipe.txt | 1 +\n 1 file changed, 1 insertion(+)"],
+["Merge conflicts","git merge feature","Auto-merging recipe.txt\nCONFLICT (content): Merge conflict in recipe.txt\nAutomatic merge failed; fix conflicts and then commit the result."],
+["Discarding changes","git restore notes.txt\ngit status --short","(no output: the file is back to its last commit)"],
+["Unstaging","git restore --staged notes.txt\ngit status --short"," M notes.txt"],
+["Amending a commit","git commit --amend -q -m \"Add notes file\"\ngit log --oneline -1","7c6d5e4 Add notes file"],
+["Reverting","git revert HEAD --no-edit","[main 4b3a2c1] Revert \"Add notes\"\n 1 file changed, 1 deletion(-)\n delete mode 100644 notes.txt"],
+["Resetting","git reset --soft HEAD~1\ngit status --short","A  notes.txt"],
+["Adding a remote","git remote add origin https://github.com/your-username/project.git\ngit remote -v","origin  https://github.com/your-username/project.git (fetch)\norigin  https://github.com/your-username/project.git (push)"],
+["git push","git push -u origin main","(progress lines about objects first, then)\nTo https://github.com/your-username/project.git\n * [new branch]      main -> main\nbranch 'main' set up to track 'origin/main'."],
+["git pull","git pull","Already up to date."],
+["git clone","git clone https://github.com/your-username/project.git","Cloning into 'project'..."],
+["Project: Recipe site","",""],
+["Project: Feature branch","",""],
+["Final challenges (3)","",""]]}
+);
+SECTIONS.push(
+{ph:8,id:"d1",url:"https://coddy.tech/landing/docker",title:"Docker",sub:"Images, containers, Dockerfiles, volumes, and networks. Required.",why:"Docker packages your API and everything it needs into one box, so it behaves the same on your laptop, a friend’s computer, and a server.",t:[
+["What Docker is","docker --version","Docker version 27.3.1, build ce12230"],
+["Images vs containers","docker run hello-world","Hello from Docker!\nThis message shows that your installation appears to be working correctly.\n(more text follows)"],
+["Pulling images","docker pull alpine","Using default tag: latest\nlatest: Pulling from library/alpine\n...\nStatus: Downloaded newer image for alpine:latest\ndocker.io/library/alpine:latest"],
+["Listing images","docker images","REPOSITORY   TAG       IMAGE ID       CREATED       SIZE\nalpine       latest    1d34ffeaf190   2 weeks ago   7.8MB"],
+["Tagging images","docker tag alpine myalpine:v1\ndocker images myalpine","REPOSITORY   TAG   IMAGE ID       CREATED       SIZE\nmyalpine     v1    1d34ffeaf190   2 weeks ago   7.8MB"],
+["Running commands","docker run alpine echo \"Hello, §\"","Hello, §"],
+["Different distros","docker run alpine head -2 /etc/os-release","NAME=\"Alpine Linux\"\nID=alpine"],
+["Auto-remove with --rm","docker run --rm alpine echo hi\ndocker ps -a","hi\nCONTAINER ID   IMAGE   COMMAND   CREATED   STATUS   PORTS   NAMES"],
+["Naming containers","docker run --name greeter alpine echo hi\ndocker ps -a --format \"{{.Names}}\"","hi\ngreeter"],
+["Detached mode","docker run -d --name web nginx","a3f1c9d2e8b74f6a9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b"],
+["Listing containers","docker ps","CONTAINER ID   IMAGE   COMMAND                  CREATED          STATUS         PORTS    NAMES\na3f1c9d2e8b7   nginx   \"/docker-entrypoint.…\"   10 seconds ago   Up 9 seconds   80/tcp   web"],
+["Stopping containers","docker stop web","web"],
+["Removing containers","docker rm web","web"],
+["Logs","docker run --name hi alpine echo \"Hello, §\"\ndocker logs hi","Hello, §\nHello, §"],
+["Inspect","docker inspect --format \"{{.State.Status}}\" web","running"],
+["Exec","docker exec web echo \"Hi from inside\"","Hi from inside"],
+["Dockerfiles","FROM python:3.12-slim\nWORKDIR /app\nCOPY app.py .\nCMD [\"python\", \"app.py\"]","(no output: this is a text file, the recipe Docker follows. Building it is the next step.)"],
+["docker build","docker build -t greeter .","[+] Building 2.1s (8/8) FINISHED\n...\n => naming to docker.io/library/greeter:latest"],
+["CMD","docker run greeter","Hello, §"],
+["COPY and WORKDIR","docker run greeter ls","app.py"],
+["Copying files in","docker cp notes.txt web:/tmp/notes.txt\ndocker exec web ls /tmp","Successfully copied 2.05kB to web:/tmp/notes.txt\nnotes.txt"],
+["Copying files out","docker cp web:/etc/hostname ./hostname.txt","Successfully copied 2.05kB to /project/hostname.txt"],
+["Volumes","docker volume create data\ndocker volume ls","data\nDRIVER    VOLUME NAME\nlocal     data"],
+["Networks","docker network create appnet\ndocker network ls --filter name=appnet","(a long network ID prints first)\nNETWORK ID     NAME     DRIVER    SCOPE\n5b2e7a1c9d3f   appnet   bridge    local"],
+["Project: Greeting App","",""],
+["Final challenges (3)","",""]]}
+);
+var PROJECTS={
+s1:{title:"Grade Tracker",brief:"§, build a grade tracker. It asks for three scores, stores them in a list, then prints the average and a letter grade.",req:["Collect three scores with a loop and input(), converting each to a number","Store the scores in a list","Write a function that returns the average","Write a function that turns an average into a letter: 90 and up is A, 80 and up is B, 70 and up is C, otherwise F","Print the average and the letter"],out:"Score 1: 80\nScore 2: 90\nScore 3: 100\nAverage: 90.0\nGrade: A",sol:'def average(scores):\n    return sum(scores) / len(scores)\n\ndef letter(avg):\n    if avg >= 90:\n        return "A"\n    elif avg >= 80:\n        return "B"\n    elif avg >= 70:\n        return "C"\n    return "F"\n\nscores = []\nfor i in range(1, 4):\n    scores.append(float(input("Score " + str(i) + ": ")))\n\navg = average(scores)\nprint("Average:", avg)\nprint("Grade:", letter(avg))'},
+s2:{title:"Word Counter",brief:"§, build a word counter. It takes a sentence and reports how often each word appears.",req:["Read a sentence with input(), then lowercase it and split it into words","Show a friendly message if the sentence is empty","Count each word with a dictionary","Use a set to count the unique words","Print every word with its count, then the unique total"],out:"Sentence: the cat and the hat\nthe: 2\ncat: 1\nand: 1\nhat: 1\nUnique words: 4",sol:'sentence = input("Sentence: ").strip().lower()\n\ntry:\n    if not sentence:\n        raise ValueError("empty sentence")\n    words = sentence.split()\n    counts = {}\n    for w in words:\n        counts[w] = counts.get(w, 0) + 1\n    for w, n in counts.items():\n        print(w + ":", n)\n    print("Unique words:", len(set(words)))\nexcept ValueError:\n    print("Please type a sentence.")'},
+s3:{title:"Bank Account",brief:"§, build a bank account. Deposits and withdrawals work, and taking out too much money raises a clear error.",req:["An Account class that stores an owner and a balance","deposit and withdraw methods","Withdrawing more than the balance raises ValueError(\"Not enough money\")","A SavingsAccount class that inherits from Account and adds add_interest(rate)","A __str__ method so print(account) shows a readable summary"],use:'acct = SavingsAccount("§", 100)\nprint(acct)\nacct.deposit(50)\nprint(acct)\ntry:\n    acct.withdraw(500)\nexcept ValueError as e:\n    print("Error:", e)\nacct.add_interest(0.10)\nprint(acct)',out:"§'s account: $100\n§'s account: $150\nError: Not enough money\n§'s account: $165.0",sol:'class Account:\n    def __init__(self, owner, balance=0):\n        self.owner = owner\n        self.balance = balance\n\n    def deposit(self, amount):\n        self.balance += amount\n\n    def withdraw(self, amount):\n        if amount > self.balance:\n            raise ValueError("Not enough money")\n        self.balance -= amount\n\n    def __str__(self):\n        return self.owner + "\'s account: $" + str(self.balance)\n\nclass SavingsAccount(Account):\n    def add_interest(self, rate):\n        self.balance += self.balance * rate'}
+};
+function secCount(sec){var n=0;sec.t.forEach(function(_,i){if(S.done[sec.id+i])n++});var hp=PROJECTS[sec.id]?1:0;if(hp&&S.done[sec.id+"p"])n++;return [n,sec.t.length+hp]}
+function projHtml(sec){
+  var p=PROJECTS[sec.id],k=sec.id+"p",d=S.done[k];
+  var h='<div class="proj"><h4>Project: '+p.title+'</h4><p>'+nm(p.brief)+'</p><div class="lbl">Requirements</div><ul>'+p.req.map(function(r){return '<li>'+esc(r)+'</li>'}).join("")+'</ul>';
+  if(p.use)h+='<div class="lbl">Try it with</div><pre>'+nm(p.use)+'</pre>';
+  h+='<div class="lbl">Expected output</div><pre class="out">'+nm(p.out)+'</pre>';
+  h+='<div class="sol"><button class="ghost" data-act="ask">Show solution</button><div class="confirm" hidden><p>Try a bit longer first, '+esc(S.name)+'? Getting stuck is part of learning.</p><button class="ghost" data-act="keep">Keep trying</button><button class="btn" data-act="reveal">Show solution</button></div><pre hidden>'+esc(p.sol)+'</pre></div>';
+  h+='<label class="pdone"><input type="checkbox" data-k="'+k+'"'+(d?' checked':'')+'> Project done</label></div>';
+  return h;
+}
+var SRV=["$ uvicorn main:app --reload","INFO:     Uvicorn running on http://127.0.0.1:8000"];
+var HEAD=`from fastapi import FastAPI
+
+app = FastAPI()
+`;
+var APP2=HEAD+`
+@app.get("/")
+def home():
+    return {"message": "Hello, §"}
+`;
+var APP4=HEAD+`
+@app.get("/users/{user_id}")
+def get_user(user_id: int):
+    return {"user_id": user_id}
+`;
+var APP6=HEAD+`
+@app.get("/search")
+def search(q: str, limit: int = 10):
+    return {"q": q, "limit": limit}
+`;
+var DB=`import sqlite3
+from fastapi import FastAPI
+
+app = FastAPI()
+
+@app.get("/users/{user_id}")
+def get_user(user_id: int):
+    conn = sqlite3.connect("app.db")
+    row = conn.execute(
+        "SELECT name FROM users WHERE id = ?", (user_id,)
+    ).fetchone()
+    conn.close()
+    return {"name": row[0]}
+`;
+var CURL="$ curl http://127.0.0.1:8000";
+var POSTH=" -H \"Content-Type: application/json\" -d ";
+var LESSONS=[
+{type:"teach",title:"What is an API",theory:`<p>An API is how two programs talk. Picture a restaurant, §: you are the app, the kitchen is the server, and the waiter is the API. You ask the waiter for something and the waiter brings back exactly that.</p><p>Your frontend sends a <b>request</b> to a URL. The backend sends back a <b>response</b>, usually as JSON.</p><p>Press Run to watch one request go out and one response come back.</p>`,code:HEAD+`
+@app.get("/menu")
+def menu():
+    return {"menu": ["pizza", "pasta"]}
+`,exp:`{"menu":["pizza","pasta"]}`,run:[CURL+"/menu",`{"menu":["pizza","pasta"]}`]},
+{type:"teach",title:"How to write an endpoint",theory:`<p>An <b>endpoint</b> is a URL your server answers. In FastAPI it has three parts:</p><ul><li><code>@app.get("/")</code> says which URL and which method.</li><li>The function under it holds the logic.</li><li><code>return</code> sends the data back. A dictionary becomes JSON automatically.</li></ul><p>The path inside the decorator decides the URL, so <code>"/"</code> is the home page, §.</p>`,code:APP2,exp:`{"message":"Hello, §"}`,run:[CURL+"/",`{"message":"Hello, §"}`]},
+{type:"practice",title:"Add your own endpoint",theory:`<p>Time to write one yourself. Use the three parts from the last lesson: decorator, function, return.</p>`,task:`add an endpoint at /age that returns {"age": 25}.`,code:APP2,rows:4,exp:`GET /age returns {"age":25}`,run:[CURL+"/age",`{"age":25}`],hint:`Copy the shape of the home endpoint above. Change the path and the dictionary.`,checks:[[/@app\.get\(\s*["']\/age["']\s*\)/,`Start with the decorator: @app.get("/age") on its own line.`],[/def\s+\w+\s*\(\s*\)\s*:/,`Add a function under the decorator, like def age():`],[/return\s*\{\s*["']age["']\s*:\s*25\s*\}/,`Return a dictionary: {"age": 25}`]],sol:`@app.get("/age")
+def age():
+    return {"age": 25}`},
+{type:"teach",title:"Path parameters",theory:`<p>A <b>path parameter</b> is a changing piece of the URL. Wrap it in braces, <code>{user_id}</code>, and add a function argument with the same name.</p><p>The <code>: int</code> is a type hint. FastAPI converts the value and rejects anything that isn’t a number.</p>`,code:APP4,exp:`{"user_id":7}`,run:[CURL+"/users/7",`{"user_id":7}`]},
+{type:"practice",title:"Path parameters practice",theory:`<p>The name in the braces and the name in the function must match.</p>`,task:`add /hello/{name} that returns {"message": "Hello, <name>"}.`,code:APP4,rows:4,exp:`GET /hello/§ returns {"message":"Hello, §"}`,run:[CURL+"/hello/§",`{"message":"Hello, §"}`],hint:`Put {name} in the path, take name: str in the function, and build the text with name.`,checks:[[/@app\.get\(\s*["']\/hello\/\{name\}["']\s*\)/,`The path should be "/hello/{name}".`],[/def\s+\w+\s*\(\s*name\b/,`The function needs an argument called name, matching the path.`],[/return\s*\{\s*["']message["']\s*:[^\n]*name/,`Return a dictionary with a "message" key that uses name.`]],sol:`@app.get("/hello/{name}")
+def hello(name: str):
+    return {"message": f"Hello, {name}"}`},
+{type:"teach",title:"Query parameters",theory:`<p>A <b>query parameter</b> comes after the <code>?</code> in a URL, like <code>/search?q=python</code>. You don’t put it in the path. Any function argument that isn’t in the path becomes one.</p><p>Give it a default, like <code>limit: int = 10</code>, to make it optional.</p>`,code:APP6,exp:`{"q":"python","limit":3}`,run:[CURL+`/search?q=python&limit=3`,`{"q":"python","limit":3}`]},
+{type:"practice",title:"Query parameters practice",theory:`<p>This time the value comes after the question mark, not in the path.</p>`,task:`add /greet that takes a query parameter called name and returns {"message": "Hi, <name>"}.`,code:APP6,rows:4,exp:`GET /greet?name=§ returns {"message":"Hi, §"}`,run:[CURL+"/greet?name=§",`{"message":"Hi, §"}`],hint:`Leave name out of the path and take it as a function argument: def greet(name: str).`,checks:[[/@app\.get\(\s*["']\/greet["']\s*\)/,`The path is just "/greet", with no braces.`],[/def\s+\w+\s*\(\s*name\s*:\s*str/,`Take name: str as an argument.`],[/return\s*\{[^}]*["']message["']/,`Return a dictionary with a "message" key.`]],sol:`@app.get("/greet")
+def greet(name: str):
+    return {"message": f"Hi, {name}"}`},
+{type:"teach",title:"POST requests and request bodies",theory:`<p>GET reads data. <b>POST</b> sends data to create something. The data travels in the <b>request body</b>, usually as JSON.</p><p>You describe the body with a Pydantic model. FastAPI checks that the JSON matches it, so a missing field or a wrong type is rejected before your code runs.</p>`,code:`from fastapi import FastAPI
+from pydantic import BaseModel
+
+app = FastAPI()
+
+class Item(BaseModel):
+    name: str
+    price: float
+
+@app.post("/items")
+def create_item(item: Item):
+    return item
+`,exp:`{"name":"book","price":9.5}`,run:[CURL+"/items -X POST"+POSTH+`'{"name":"book","price":9.5}'`,`{"name":"book","price":9.5}`]},
+{type:"practice",title:"POST requests practice",theory:`<p>The model is already written. Use it as the type of your function argument.</p>`,task:`add POST /users that returns {"created": <the user's name>}.`,code:`from fastapi import FastAPI
+from pydantic import BaseModel
+
+app = FastAPI()
+
+class User(BaseModel):
+    name: str
+`,rows:4,exp:`POST /users with {"name":"§"} returns {"created":"§"}`,run:[CURL+"/users -X POST"+POSTH+`'{"name":"§"}'`,`{"created":"§"}`],hint:`Use @app.post, take user: User, and return user.name.`,checks:[[/@app\.post\(\s*["']\/users["']\s*\)/,`Use @app.post("/users"), not get.`],[/def\s+\w+\s*\(\s*\w+\s*:\s*User\s*\)/,`The function argument should have the type User.`],[/return\s*\{\s*["']created["']\s*:\s*\w+\.name/,`Return {"created": user.name}, using your argument’s name.`]],sol:`@app.post("/users")
+def create_user(user: User):
+    return {"created": user.name}`},
+{type:"teach",title:"Status codes and errors",theory:`<p>Every response has a <b>status code</b>: 200 means OK, 404 means not found, 422 means the input was invalid.</p><p>To send an error, <code>raise HTTPException</code> with a code and a message. The function stops right there and FastAPI sends the error.</p>`,code:`from fastapi import FastAPI, HTTPException
+
+app = FastAPI()
+items = {1: "book"}
+
+@app.get("/items/{item_id}")
+def get_item(item_id: int):
+    if item_id not in items:
+        raise HTTPException(status_code=404, detail="Item not found")
+    return {"item": items[item_id]}
+`,exp:`GET /items/99 returns 404 {"detail":"Item not found"}`,run:[CURL+"/items/1",`{"item":"book"}`,"$ curl -i http://127.0.0.1:8000/items/99","HTTP/1.1 404 Not Found",`{"detail":"Item not found"}`]},
+{type:"practice",title:"Status codes practice",theory:`<p>Check first whether the thing exists. If it doesn’t, raise the error instead of returning.</p>`,task:`add GET /users/{user_id} that returns {"name": ...}, or a 404 with the message "User not found" if the id isn't in users.`,code:`from fastapi import FastAPI, HTTPException
+
+app = FastAPI()
+users = {1: "§"}
+`,rows:6,exp:`GET /users/1 returns {"name":"§"}\nGET /users/5 returns 404 {"detail":"User not found"}`,run:[CURL+"/users/1",`{"name":"§"}`,"$ curl -i http://127.0.0.1:8000/users/5","HTTP/1.1 404 Not Found",`{"detail":"User not found"}`],hint:`Use if user_id not in users: and raise HTTPException(status_code=404, detail=...) inside it.`,checks:[[/@app\.get\(\s*["']\/users\/\{user_id\}["']\s*\)/,`The path should be "/users/{user_id}".`],[/def\s+\w+\s*\(\s*user_id\s*:\s*int/,`Take user_id: int as an argument.`],[/HTTPException\(\s*status_code\s*=\s*404/,`Raise HTTPException(status_code=404, ...) when the id is missing.`],[/return\s*\{\s*["']name["']/,`Return {"name": ...} when the user exists.`]],sol:`@app.get("/users/{user_id}")
+def get_user(user_id: int):
+    if user_id not in users:
+        raise HTTPException(status_code=404, detail="User not found")
+    return {"name": users[user_id]}`},
+{type:"teach",title:"Connecting to SQLite",theory:`<p>Remember the <code>users</code> table from Phase 2? Your endpoint can query it. Open the database, run a SELECT, take the row, close the connection, and return the result.</p><p>The <code>?</code> placeholder passes the value safely. Never paste user input straight into a SQL string.</p>`,code:DB,exp:`{"name":"Ana"}`,run:[CURL+"/users/1",`{"name":"Ana"}`]},
+{type:"practice",title:"SQLite practice",theory:`<p>Reuse the same steps: connect, execute, fetch, close, return.</p>`,task:`add GET /count that returns the number of users, like {"count": 4}.`,code:DB,rows:6,exp:`GET /count returns {"count":4}`,run:[CURL+"/count",`{"count":4}`],hint:`Run SELECT COUNT(*) FROM users, then take the first column of fetchone().`,checks:[[/@app\.get\(\s*["']\/count["']\s*\)/,`Use @app.get("/count").`],[/sqlite3\.connect\(/,`Open the database with sqlite3.connect("app.db").`],[/COUNT\(\s*\*\s*\)/i,`Use SELECT COUNT(*) FROM users.`],[/return\s*\{\s*["']count["']/,`Return a dictionary with a "count" key.`]],sol:`@app.get("/count")
+def count():
+    conn = sqlite3.connect("app.db")
+    n = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+    conn.close()
+    return {"count": n}`},
+{type:"practice",title:"Final mini project: To-do API",theory:`<p>Put it all together, §. A to-do list API needs one endpoint to add a to-do and one to list them. This one has no explanation first, so use everything from the last thirteen lessons.</p>`,task:`add POST /todos that appends the todo and returns it, and GET /todos that returns {"todos": [...]}.`,code:`from fastapi import FastAPI
+from pydantic import BaseModel
+
+app = FastAPI()
+todos = []
+
+class Todo(BaseModel):
+    title: str
+`,rows:10,exp:`POST /todos with {"title":"learn FastAPI"} returns {"title":"learn FastAPI"}\nGET /todos returns {"todos":[{"title":"learn FastAPI"}]}`,run:[CURL+"/todos -X POST"+POSTH+`'{"title":"learn FastAPI"}'`,`{"title":"learn FastAPI"}`,CURL+"/todos",`{"todos":[{"title":"learn FastAPI"}]}`],hint:`Two endpoints: a post that calls todos.append(todo), and a get that returns {"todos": todos}.`,checks:[[/@app\.post\(\s*["']\/todos["']\s*\)/,`Add a POST endpoint at "/todos".`],[/\.append\(/,`Use todos.append(...) to store the new todo.`],[/@app\.get\(\s*["']\/todos["']\s*\)/,`Add a GET endpoint at "/todos".`],[/return\s*\{\s*["']todos["']/,`The GET endpoint should return {"todos": todos}.`]],sol:`@app.post("/todos")
+def add_todo(todo: Todo):
+    todos.append(todo)
+    return todo
+
+@app.get("/todos")
+def list_todos():
+    return {"todos": todos}`}
+];
+LESSONS=LESSONS.concat([
+{g:7,n:1,type:"teach",bare:1,title:"What HTTPS does",theory:`<p>Plain <b>HTTP</b> sends everything as readable text. Anyone on the same Wi-Fi, or any network in between, can read a password as it travels.</p><p><b>HTTPS</b> wraps the same request in encryption (TLS). A certificate also proves you’re talking to the real site, not an impostor.</p><p>In production your host or a proxy usually handles the certificate. Your job, §, is to never accept a login over plain HTTP.</p>`,code:`# HTTP: readable by anyone on the network
+curl http://example.com/login -d "password=hunter2"
+
+# HTTPS: encrypted while it travels
+curl https://example.com/login -d "password=hunter2"
+`,exp:`Over HTTP the password is visible. Over HTTPS it is scrambled.`,run:[`What someone on the same Wi-Fi sees over HTTP:`,`password=hunter2`,`What they see over HTTPS:`,`17 03 03 00 a4 5f 9c 2e 81 d0 7b ...`]},
+{g:7,n:2,type:"practice",bare:1,title:"Force HTTPS",theory:`<p>FastAPI can redirect plain HTTP requests to HTTPS for you with one piece of middleware.</p>`,task:`add HTTPSRedirectMiddleware to the app so plain HTTP requests are redirected.`,code:`from fastapi import FastAPI
+from starlette.middleware.httpsredirect import HTTPSRedirectMiddleware
+
+app = FastAPI()
+`,rows:3,exp:`A request to http://example.com/ gets a 307 redirect to https://example.com/`,run:[`$ curl -i http://example.com/`,`HTTP/1.1 307 Temporary Redirect`,`location: https://example.com/`],hint:`Use app.add_middleware(...) and pass the middleware class you imported.`,checks:[[/app\.add_middleware\(\s*HTTPSRedirectMiddleware\s*\)/,`Call app.add_middleware(HTTPSRedirectMiddleware).`]],sol:`app.add_middleware(HTTPSRedirectMiddleware)`},
+{g:7,n:3,type:"teach",bare:1,title:"SQL injection",theory:`<p>If you paste user input straight into a SQL string, a user can rewrite your query. That’s <b>SQL injection</b>, and it’s one of the most common ways apps get broken into.</p><p>The fix is a placeholder: <code>?</code>. The database treats whatever arrives as plain data, never as SQL.</p><p>Run it to see an attacker search for the name <code>x' OR '1'='1</code>.</p>`,code:`# Unsafe: user input is pasted into the SQL text
+query = f"SELECT * FROM users WHERE name = '{name}'"
+conn.execute(query)
+
+# Safe: the ? placeholder keeps input as data
+conn.execute("SELECT * FROM users WHERE name = ?", (name,))
+`,exp:`Unsafe: 4 rows (every user). Safe: 0 rows.`,run:[`name = x' OR '1'='1`,`Unsafe query: SELECT * FROM users WHERE name = 'x' OR '1'='1'`,`Rows returned: 4 (every user!)`,`Safe query looks for a user literally named x' OR '1'='1'`,`Rows returned: 0`]},
+{g:7,n:4,type:"practice",title:"Stop SQL injection",theory:`<p>The endpoint in the code is unsafe. Don’t change it. Add a second, safe one below it.</p>`,task:`add GET /safe-users that takes a name and finds that user using a ? placeholder, not an f-string.`,code:`import sqlite3
+from fastapi import FastAPI
+
+app = FastAPI()
+conn = sqlite3.connect("app.db")
+
+@app.get("/users")
+def find(name: str):
+    query = f"SELECT * FROM users WHERE name = '{name}'"
+    return conn.execute(query).fetchall()
+`,rows:6,exp:`GET /safe-users?name=Ana returns [[1,"Ana",25,"Lima"]]\nThe attack name x' OR '1'='1 returns []`,run:[CURL+`/safe-users?name=Ana`,`[[1,"Ana",25,"Lima"]]`,`$ curl "http://127.0.0.1:8000/safe-users?name=x'%20OR%20'1'='1"`,`[]`],hint:`Write the SQL with a ? where the name goes, then pass (name,) as the second argument to execute.`,checks:[[/@app\.get\(\s*["']\/safe-users["']\s*\)/,`Use @app.get("/safe-users").`],[/def\s+\w+\s*\(\s*name\s*:\s*str/,`Take name: str as an argument.`],[/["'][^"']*\?[^"']*["']/,`Put a ? in the SQL where the name goes.`],[/\(\s*name\s*,\s*\)/,`Pass the value as a tuple: (name,)`],[/^(?![\s\S]*execute\(\s*f["'])[\s\S]*$/,`Don’t use an f-string inside execute. That’s the unsafe way.`]],sol:`@app.get("/safe-users")
+def find_safe(name: str):
+    return conn.execute(
+        "SELECT * FROM users WHERE name = ?", (name,)
+    ).fetchall()`},
+{g:7,n:5,type:"teach",title:"CORS",theory:`<p>Your frontend at <code>localhost:3000</code> and your API at <code>localhost:8000</code> are different <b>origins</b>. By default, browsers stop a page from reading responses from a different origin.</p><p><b>CORS</b> is how your API says which origins may read its responses. List the exact sites you trust.</p><p>CORS only controls what browsers allow. It doesn’t stop someone calling your API directly, so it never replaces real security.</p>`,code:`from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+app = FastAPI()
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_methods=["GET", "POST"],
+)
+`,exp:`The allowed origin gets an access-control-allow-origin header. Other origins don’t.`,run:[CURL+`/ -i -H "Origin: http://localhost:3000"`,`HTTP/1.1 200 OK`,`access-control-allow-origin: http://localhost:3000`,CURL+`/ -i -H "Origin: http://evil.example"`,`HTTP/1.1 200 OK`,`(no access-control-allow-origin header, so the browser blocks the page from reading it)`]},
+{g:7,n:6,type:"practice",title:"Configure CORS",theory:`<p>Name the one origin you trust. Avoid <code>"*"</code>, which allows every website.</p>`,task:`allow only the origin https://myapp.example using CORSMiddleware.`,code:`from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+app = FastAPI()
+`,rows:5,exp:`https://myapp.example gets access-control-allow-origin. Other origins don’t.`,run:[CURL+`/ -i -H "Origin: https://myapp.example"`,`HTTP/1.1 200 OK`,`access-control-allow-origin: https://myapp.example`,CURL+`/ -i -H "Origin: http://evil.example"`,`HTTP/1.1 200 OK`,`(no access-control-allow-origin header)`],hint:`Use app.add_middleware(CORSMiddleware, allow_origins=[...]) and put your one origin in the list.`,checks:[[/add_middleware\(\s*CORSMiddleware/,`Use app.add_middleware(CORSMiddleware, ...).`],[/allow_origins\s*=\s*\[\s*["']https:\/\/myapp\.example["']\s*\]/,`Set allow_origins=["https://myapp.example"].`],[/^(?![\s\S]*allow_origins\s*=\s*\[[^\]]*["']\*["'])[\s\S]*$/,`Don’t use "*". That allows every website.`]],sol:`app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["https://myapp.example"],
+)`},
+{g:7,n:7,type:"teach",bare:1,title:"Keeping secrets out of code",theory:`<p>API keys and database passwords don’t belong in your code. If you commit one to Git, it stays in the history even after you delete it, and anyone who sees the repo can use it.</p><p>Instead, read secrets from <b>environment variables</b>. For local work, keep them in a <code>.env</code> file and add that file to <code>.gitignore</code>. If a key ever leaks, replace it right away.</p>`,code:`import os
+
+# Bad: the key is now in your code and in Git history
+API_KEY = "sk-live-12345"
+
+# Good: read it from the environment
+API_KEY = os.environ["API_KEY"]
+`,exp:`With the variable set, the key is read. Without it, Python raises a KeyError.`,run:[`$ API_KEY=sk-test-abc123 python -c "import os; print(os.environ['API_KEY'])"`,`sk-test-abc123`,`$ python -c "import os; print(os.environ['API_KEY'])"`,`KeyError: 'API_KEY'`]},
+{g:7,n:8,type:"practice",bare:1,title:"Load a secret safely",theory:`<p>Use <code>os.environ.get</code> so a missing key gives <code>None</code> instead of crashing the whole app at import time.</p>`,task:`read API_KEY from the environment, then add GET /status that returns {"key_loaded": true} when it is set and false when it is not. Don't write a key into the code.`,code:`import os
+from fastapi import FastAPI
+
+app = FastAPI()
+`,rows:6,exp:`With API_KEY set, GET /status returns {"key_loaded":true}`,run:[`$ API_KEY=abc123 uvicorn main:app --reload`,`INFO:     Uvicorn running on http://127.0.0.1:8000`,CURL+`/status`,`{"key_loaded":true}`],hint:`Use os.environ.get("API_KEY"), then return {"key_loaded": API_KEY is not None}.`,checks:[[/os\.(environ\.get|getenv)\(\s*["']API_KEY["']\s*\)|os\.environ\[\s*["']API_KEY["']\s*\]/,`Read it with os.environ.get("API_KEY").`],[/^(?![\s\S]*API_KEY\s*=\s*["'])[\s\S]*$/,`Don’t write the key into the code. Read it from the environment.`],[/@app\.get\(\s*["']\/status["']\s*\)/,`Add the endpoint @app.get("/status").`],[/return\s*\{\s*["']key_loaded["']/,`Return a dictionary with a "key_loaded" key.`]],sol:`API_KEY = os.environ.get("API_KEY")
+
+@app.get("/status")
+def status():
+    return {"key_loaded": API_KEY is not None}`}
+]);
+LESSONS=LESSONS.concat([
+{g:6,n:1,type:"teach",bare:1,title:"Authentication vs authorization",theory:`<p>These two words sound alike but answer different questions.</p><ul><li><b>Authentication</b>: who are you? Proving your identity, usually with a password.</li><li><b>Authorization</b>: what are you allowed to do? Checking permissions after you’re known.</li></ul><p>The status codes follow the same split: <b>401</b> means “I don’t know who you are”, and <b>403</b> means “I know you, but you can’t do that”, §.</p>`,code:`if user is None:
+    raise HTTPException(status_code=401)  # who are you?
+
+if user["role"] != "admin":
+    raise HTTPException(status_code=403)  # you may not do that
+`,exp:`401: not logged in. 403: logged in but not allowed.`,run:[`No login -> 401 Unauthorized`,`Logged in as Ana (role: user) -> 403 Forbidden`,`Logged in as Ben (role: admin) -> 200 OK`]},
+{g:6,n:2,type:"teach",bare:1,title:"Password hashing",theory:`<p>Never store a password. Store a <b>hash</b>: a one-way scramble that can’t be turned back into the password.</p><p>To log in, hash what the user typed and compare. A good library like <b>bcrypt</b> adds a random <b>salt</b> and is slow on purpose, so attackers can’t guess billions of passwords a second.</p><p>Notice the hash is different every time you run it. <code>checkpw</code> still knows how to compare.</p>`,code:`import bcrypt
+
+hashed = bcrypt.hashpw(b"hunter2", bcrypt.gensalt())
+print(hashed)
+print(bcrypt.checkpw(b"hunter2", hashed))
+print(bcrypt.checkpw(b"wrong", hashed))
+`,exp:`A long hash that changes every run, then True, then False.`,run:[`$ python hash.py`,`b'$2b$12$K9xQeV5mQz0Yv1ZqLw8n2uJ4s7dT3cHk6aPpR0bN9fGhXyU1iOe2W'`,`True`,`False`]},
+{g:6,n:3,type:"practice",bare:1,title:"Verify a password",theory:`<p>Write the checking half. It takes what the user typed and the stored hash.</p>`,task:`add a function verify(password, hashed) that returns True when the password matches the hash.`,code:`import bcrypt
+
+hashed = bcrypt.hashpw(b"hunter2", bcrypt.gensalt())
+`,rows:4,exp:`verify("hunter2", hashed) is True\nverify("wrong", hashed) is False`,run:[`>>> verify("hunter2", hashed)`,`True`,`>>> verify("wrong", hashed)`,`False`],hint:`bcrypt.checkpw wants bytes, so turn the password into bytes with .encode().`,checks:[[/def\s+verify\s*\(\s*password\s*,\s*hashed\s*\)/,`Define def verify(password, hashed):`],[/bcrypt\.checkpw\(/,`Use bcrypt.checkpw(...) to do the comparison.`],[/return\s+bcrypt\.checkpw/,`Return the result of bcrypt.checkpw.`]],sol:`def verify(password, hashed):
+    return bcrypt.checkpw(password.encode(), hashed)`},
+{g:6,n:4,type:"teach",title:"Basic Authentication",theory:`<p>With <b>Basic Auth</b>, the client sends the username and password with every request in an <code>Authorization</code> header. It’s the simplest method.</p><p>The header is only <b>base64-encoded</b>, which is not encryption. Anyone can read it, so Basic Auth is only safe over HTTPS.</p><p>FastAPI reads the header for you, and a missing one gets a 401.</p>`,code:`from fastapi import FastAPI, Depends
+from fastapi.security import HTTPBasic, HTTPBasicCredentials
+
+app = FastAPI()
+security = HTTPBasic()
+
+@app.get("/me")
+def me(creds: HTTPBasicCredentials = Depends(security)):
+    return {"user": creds.username}
+`,exp:`{"user":"Ana"}. Without credentials: 401 with a www-authenticate: Basic header.`,run:[CURL+`/me -u Ana:hunter2`,`{"user":"Ana"}`,`$ curl -i http://127.0.0.1:8000/me`,`HTTP/1.1 401 Unauthorized`,`www-authenticate: Basic`]},
+{g:6,n:5,type:"practice",title:"Protect a route with Basic Auth",theory:`<p>Add <code>Depends(security)</code> to any route you want to protect.</p>`,task:`add GET /admin that requires Basic credentials and returns {"admin": <the username>}.`,code:`from fastapi import FastAPI, Depends
+from fastapi.security import HTTPBasic, HTTPBasicCredentials
+
+app = FastAPI()
+security = HTTPBasic()
+`,rows:5,exp:`GET /admin with Ana’s login returns {"admin":"Ana"}\nWithout a login: 401`,run:[CURL+`/admin -u Ana:hunter2`,`{"admin":"Ana"}`,`$ curl -i http://127.0.0.1:8000/admin`,`HTTP/1.1 401 Unauthorized`],hint:`Take creds: HTTPBasicCredentials = Depends(security) as an argument, and return creds.username.`,checks:[[/@app\.get\(\s*["']\/admin["']\s*\)/,`Use @app.get("/admin").`],[/Depends\(\s*security\s*\)/,`Add Depends(security) to the function’s argument.`],[/HTTPBasicCredentials/,`Give the argument the type HTTPBasicCredentials.`],[/return\s*\{\s*["']admin["']\s*:/,`Return a dictionary with an "admin" key.`]],sol:`@app.get("/admin")
+def admin(creds: HTTPBasicCredentials = Depends(security)):
+    return {"admin": creds.username}`},
+{g:6,n:6,type:"teach",title:"Cookies and sessions",theory:`<p>Sending the password every time is risky. With <b>sessions</b>, the user logs in once. The server stores who they are and gives the browser a random <b>session ID</b> in a cookie.</p><p>The browser sends that cookie back automatically on every request, and the server looks the ID up. Set <code>httponly=True</code> so JavaScript can’t read the cookie.</p>`,code:`from fastapi import FastAPI, Response, Request
+
+app = FastAPI()
+sessions = {}
+
+@app.post("/login")
+def login(response: Response):
+    sessions["abc123"] = "Ana"
+    response.set_cookie("session_id", "abc123", httponly=True)
+    return {"ok": True}
+
+@app.get("/me")
+def me(request: Request):
+    user = sessions.get(request.cookies.get("session_id"))
+    return {"user": user}
+`,exp:`Login sets a session_id cookie. Then GET /me returns {"user":"Ana"}.`,run:[`$ curl -i -X POST http://127.0.0.1:8000/login`,`HTTP/1.1 200 OK`,`set-cookie: session_id=abc123; HttpOnly; Path=/; SameSite=lax`,CURL+`/me -b "session_id=abc123"`,`{"user":"Ana"}`]},
+{g:6,n:7,type:"practice",title:"Log out",theory:`<p>Logging out means removing the cookie from the browser. You should also remove the session on the server.</p>`,task:`add POST /logout that deletes the session_id cookie and returns {"ok": true}.`,code:`from fastapi import FastAPI, Response, Request
+
+app = FastAPI()
+sessions = {}
+`,rows:5,exp:`POST /logout clears the cookie and returns {"ok":true}`,run:[`$ curl -i -X POST http://127.0.0.1:8000/logout`,`HTTP/1.1 200 OK`,`set-cookie: session_id=""; expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0; Path=/; SameSite=lax`,`{"ok":true}`],hint:`Take response: Response, then call response.delete_cookie("session_id").`,checks:[[/@app\.post\(\s*["']\/logout["']\s*\)/,`Use @app.post("/logout").`],[/response\.delete_cookie\(\s*["']session_id["']/,`Call response.delete_cookie("session_id").`],[/return\s*\{\s*["']ok["']/,`Return {"ok": True}.`]],sol:`@app.post("/logout")
+def logout(response: Response):
+    response.delete_cookie("session_id")
+    return {"ok": True}`},
+{g:6,n:8,type:"teach",title:"Token authentication",theory:`<p>With <b>tokens</b>, login gives the client a token, and the client sends it in an <code>Authorization: Bearer</code> header. This works for mobile apps and other servers, not just browsers, because it doesn’t rely on cookies.</p><p>The server checks the token on every request. If it isn’t valid, the answer is 401.</p>`,code:`from fastapi import FastAPI, Depends, HTTPException
+from fastapi.security import OAuth2PasswordBearer
+
+app = FastAPI()
+oauth2 = OAuth2PasswordBearer(tokenUrl="login")
+tokens = {"tok_abc123": "Ana"}
+
+@app.get("/me")
+def me(token: str = Depends(oauth2)):
+    user = tokens.get(token)
+    if user is None:
+        raise HTTPException(status_code=401, detail="Invalid token")
+    return {"user": user}
+`,exp:`A valid token returns {"user":"Ana"}. A wrong one returns 401.`,run:[CURL+`/me -H "Authorization: Bearer tok_abc123"`,`{"user":"Ana"}`,`$ curl -i http://127.0.0.1:8000/me -H "Authorization: Bearer wrong"`,`HTTP/1.1 401 Unauthorized`,`{"detail":"Invalid token"}`]},
+{g:6,n:9,type:"practice",title:"Protect a route with a token",theory:`<p>Use the same pattern as <code>/me</code>: look the token up, and raise 401 if it isn’t found.</p>`,task:`add GET /profile that checks the token and returns {"profile": <the user>}, or a 401 with the message "Invalid token".`,code:`from fastapi import FastAPI, Depends, HTTPException
+from fastapi.security import OAuth2PasswordBearer
+
+app = FastAPI()
+oauth2 = OAuth2PasswordBearer(tokenUrl="login")
+tokens = {"tok_abc123": "Ana"}
+`,rows:7,exp:`A valid token returns {"profile":"Ana"}. A wrong one returns 401 {"detail":"Invalid token"}`,run:[CURL+`/profile -H "Authorization: Bearer tok_abc123"`,`{"profile":"Ana"}`,`$ curl -i http://127.0.0.1:8000/profile -H "Authorization: Bearer wrong"`,`HTTP/1.1 401 Unauthorized`,`{"detail":"Invalid token"}`],hint:`Look the token up in tokens. If you get None, raise HTTPException(status_code=401, ...).`,checks:[[/@app\.get\(\s*["']\/profile["']\s*\)/,`Use @app.get("/profile").`],[/Depends\(\s*oauth2\s*\)/,`Add Depends(oauth2) to get the token.`],[/HTTPException\(\s*status_code\s*=\s*401/,`Raise HTTPException(status_code=401, ...) for a bad token.`],[/return\s*\{\s*["']profile["']/,`Return a dictionary with a "profile" key.`]],sol:`@app.get("/profile")
+def profile(token: str = Depends(oauth2)):
+    user = tokens.get(token)
+    if user is None:
+        raise HTTPException(status_code=401, detail="Invalid token")
+    return {"profile": user}`},
+{g:6,n:10,type:"teach",bare:1,title:"JWT",theory:`<p>A <b>JWT</b> (JSON Web Token) is a token that carries its own data. It has three parts separated by dots: header, payload, and signature.</p><p>The server <b>signs</b> it with a secret key. It can then check a token without looking anything up: if the signature matches, the token is real.</p><p>The payload is readable by anyone, so never put secrets in it. Give it an expiry time, too.</p>`,code:`import jwt
+
+SECRET = "change-me"  # in real code, read this from the environment
+token = jwt.encode({"sub": "Ana"}, SECRET, algorithm="HS256")
+print(token)
+print(jwt.decode(token, SECRET, algorithms=["HS256"]))
+`,exp:`A three-part token, then {'sub': 'Ana'}`,run:[`$ python jwt_demo.py`,`eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJBbmEifQ.<signature>`,`{'sub': 'Ana'}`]},
+{g:6,n:11,type:"practice",bare:1,title:"Create a JWT",theory:`<p>Real tokens should expire. The standard <code>exp</code> claim holds the expiry time, and the library rejects a token after that moment.</p>`,task:`add a function make_token(username) that returns a JWT with "sub" set to the username and "exp" set 30 minutes from now.`,code:`import jwt
+from datetime import datetime, timedelta, timezone
+
+SECRET = "change-me"
+`,rows:7,exp:`make_token("Ana") returns a signed token that expires in 30 minutes`,run:[`>>> make_token("Ana")`,`'eyJhbGciOiJIUzI1NiIs...' (valid for 30 minutes)`],hint:`Build a payload dictionary with sub and exp, then pass it to jwt.encode with SECRET.`,checks:[[/def\s+make_token\s*\(\s*username/,`Define def make_token(username):`],[/["']sub["']\s*:\s*username/,`Put the username in the "sub" claim.`],[/["']exp["']\s*:[^\n]*timedelta\(\s*minutes\s*=\s*30\s*\)/,`Set "exp" to the current time plus timedelta(minutes=30).`],[/jwt\.encode\(/,`Create the token with jwt.encode(...).`]],sol:`def make_token(username):
+    payload = {
+        "sub": username,
+        "exp": datetime.now(timezone.utc) + timedelta(minutes=30),
+    }
+    return jwt.encode(payload, SECRET, algorithm="HS256")`},
+{g:6,n:12,type:"teach",title:"OAuth",theory:`<p><b>OAuth</b> is “Log in with Google or GitHub”. Your app never sees the user’s password. The flow goes:</p><ul><li>Your app sends the user to the provider with your <code>client_id</code> and the permissions you want.</li><li>The user signs in there and approves.</li><li>The provider sends them back to your <code>redirect_uri</code> with a one-time code.</li><li>Your server swaps the code for an access token.</li></ul><p>Run it to see the first step: your endpoint redirecting the user to GitHub.</p>`,code:`from fastapi import FastAPI
+from fastapi.responses import RedirectResponse
+
+app = FastAPI()
+
+@app.get("/login/github")
+def login_github():
+    url = (
+        "https://github.com/login/oauth/authorize"
+        "?client_id=YOUR_CLIENT_ID"
+        "&redirect_uri=http://localhost:8000/callback"
+        "&scope=read:user"
+    )
+    return RedirectResponse(url)
+`,exp:`A 307 redirect to GitHub’s authorize URL`,run:[`$ curl -i http://127.0.0.1:8000/login/github`,`HTTP/1.1 307 Temporary Redirect`,`location: https://github.com/login/oauth/authorize?client_id=YOUR_CLIENT_ID&redirect_uri=http://localhost:8000/callback&scope=read:user`]},
+{g:6,n:13,type:"practice",title:"Start an OAuth login",theory:`<p>The first step is always a redirect to the provider with your client ID and the scope you need.</p>`,task:`add GET /login/google that redirects to https://accounts.google.com/o/oauth2/v2/auth with client_id=MY_ID and scope=email.`,code:`from fastapi import FastAPI
+from fastapi.responses import RedirectResponse
+
+app = FastAPI()
+`,rows:8,exp:`GET /login/google returns a 307 redirect to Google’s authorize URL`,run:[`$ curl -i http://127.0.0.1:8000/login/google`,`HTTP/1.1 307 Temporary Redirect`,`location: https://accounts.google.com/o/oauth2/v2/auth?client_id=MY_ID&scope=email`],hint:`Build the URL with ?client_id=MY_ID&scope=email on the end, then return RedirectResponse(url).`,checks:[[/@app\.get\(\s*["']\/login\/google["']\s*\)/,`Use @app.get("/login/google").`],[/accounts\.google\.com\/o\/oauth2\/v2\/auth/,`Send the user to https://accounts.google.com/o/oauth2/v2/auth.`],[/client_id=MY_ID/,`Add client_id=MY_ID to the URL.`],[/scope=email/,`Add scope=email to the URL.`],[/RedirectResponse\(/,`Return RedirectResponse(url).`]],sol:`@app.get("/login/google")
+def login_google():
+    url = (
+        "https://accounts.google.com/o/oauth2/v2/auth"
+        "?client_id=MY_ID"
+        "&scope=email"
+    )
+    return RedirectResponse(url)`},
+{g:6,n:14,opt:1,type:"teach",bare:1,title:"OpenID Connect",theory:`<p>OAuth says what an app may <i>access</i>. It doesn’t say who the user is. <b>OpenID Connect</b> adds that layer.</p><p>Add <code>openid</code> to the scope and the provider also returns an <b>ID token</b>, a JWT describing the user. This is how most “Log in with Google” buttons really work.</p><p>This lesson is extra credit, §.</p>`,code:`# An OpenID Connect ID token, once decoded
+{
+    "iss": "https://accounts.google.com",
+    "sub": "110169484474386276334",
+    "email": "ana@example.com",
+    "email_verified": True
+}
+`,exp:`OAuth gives access. OpenID tells you who the user is.`,run:[`scope = openid email`,`Provider returns: access_token and id_token`,`id_token says: {"sub": "110169...", "email": "ana@example.com"}`]},
+{g:6,n:15,opt:1,type:"teach",bare:1,title:"SAML",theory:`<p><b>SAML</b> is single sign-on for companies. Employees sign in once at their company’s login system (the <b>identity provider</b>), and every work app trusts it.</p><p>The proof travels as a signed <b>XML</b> message called an assertion. It’s older than OAuth and mostly shows up in big organizations. This lesson is extra credit.</p>`,code:`<saml:Assertion>
+  <saml:Subject>
+    <saml:NameID>ana@company.com</saml:NameID>
+  </saml:Subject>
+  <saml:AttributeStatement>
+    <saml:Attribute Name="role">admin</saml:Attribute>
+  </saml:AttributeStatement>
+</saml:Assertion>
+`,exp:`One company login, many apps. The proof travels as signed XML.`,run:[`1. You open the work app`,`2. The app sends you to your company login`,`3. You sign in once`,`4. The company login sends back a signed XML assertion`,`5. The app checks the signature and lets you in`]}
+]);
+function th(x){return x.split("§").join(esc(S.name))}
+function lessonHtml(L,i){
+  var d=S.done["f"+i],pr=L.type==="practice";
+  var h='<div class="card lesson" data-i="'+i+'"><div class="lh"><span class="tag">'+(pr?"Practice":"Teach")+(L.opt?" (extra credit)":"")+'</span><h3>'+(L.n||i+1)+'. '+L.title+'</h3><label class="ldone"><input type="checkbox" data-k="f'+i+'"'+(d?' checked':'')+'> Done</label></div><div class="split"><div class="lft">'+th(L.theory);
+  if(pr)h+='<div class="why">Task: '+th(esc(L.task))+'</div>';
+  h+='</div><div class="rgt"><pre'+(pr?' class="base"':'')+'>'+nm(L.code)+'</pre>';
+  if(pr)h+='<textarea spellcheck="false" rows="'+L.rows+'" aria-label="Your code">'+"# put code here\n"+'</textarea>';
+  h+='<div class="lbl">Expected output</div><pre class="out">'+nm(L.exp)+'</pre><div class="btns"><button class="btn" data-fa="'+(pr?"check":"run")+'">Run</button>';
+  if(pr)h+='<button class="ghost" data-fa="hint">Hint</button><button class="ghost" data-fa="ask">Show solution</button>';
+  h+='</div>';
+  if(pr)h+='<div class="confirm" hidden><p>Try a bit longer first, '+esc(S.name)+'? Getting stuck is part of learning.</p><button class="ghost" data-fa="keep">Keep trying</button><button class="btn" data-fa="reveal">Show solution</button></div><p class="msg" role="status"></p>';
+  h+='<pre class="term" hidden></pre>';
+  if(pr)h+='<pre class="fsol" hidden>'+esc(L.sol)+'</pre>';
+  return h+'</div></div></div>';
+}
+function termShow(c,lines){
+  var t=c.querySelector(".term"),i=0,fast=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  lines=lines.map(function(l){return l.split("§").join(S.name)});
+  t.hidden=false;t.textContent="";
+  (function next(){if(i>=lines.length)return;t.textContent+=(i?"\n":"")+lines[i++];if(fast)next();else setTimeout(next,450)})();
+}
+function setMsg(c,txt,ok){var m=c.querySelector(".msg");m.className="msg "+(ok?"ok":"no");m.textContent=txt}
+function checkCode(c,i){
+  var L=LESSONS[i],code=c.querySelector("textarea").value.replace(/#.*$/gm,"").trim();
+  c.querySelector(".term").hidden=true;
+  if(!code){setMsg(c,"Write your code where it says put code here.",false);return}
+  for(var k=0;k<L.checks.length;k++){if(!L.checks[k][0].test(code)){setMsg(c,L.checks[k][1],false);return}}
+  termShow(c,(L.bare?[]:SRV).concat(L.run));
+  setMsg(c,"Nice work, "+S.name+"!",true);
+  S.done["f"+i]=1;save();c.querySelector("input[data-k]").checked=true;progress();
+}
+function progress(){
+  var tot=0,dn=0;
+  SECTIONS.forEach(function(sec){
+    var r=secCount(sec);if(!sec.opt){tot+=r[1];dn+=r[0]}
+    var c=document.getElementById("c-"+sec.id);if(c)c.textContent=r[0]+" of "+r[1]+" done"+(r[0]===r[1]?" (complete)":"");
+  });
+  LESSONS.forEach(function(L,i){if(L.opt)return;tot++;if(S.done["f"+i])dn++});
+  var c3=0,t3=0,c7=0,t7=0,c6=0,t6=0;LESSONS.forEach(function(L,i){var f=S.done["f"+i]?1:0;if(L.g===7){t7++;c7+=f}else if(L.g===6){if(!L.opt){t6++;c6+=f}}else{t3++;c3+=f}});
+  var fc=document.getElementById("fcount");if(fc)fc.textContent=c3+" of "+t3+" lessons done";
+  var f7=document.getElementById("f7count");if(f7)f7.textContent=c7+" of "+t7+" lessons done";
+  var f6=document.getElementById("f6count");if(f6)f6.textContent=c6+" of "+t6+" required lessons done";
+  var p=tot?Math.round(dn/tot*100):0;
+  document.getElementById("fill").style.width=p+"%";
+  document.getElementById("pct").textContent=p+"% of required";
+}
+function enter(){
+  document.getElementById("welcome").style.display="none";
+  document.getElementById("app").style.display="block";
+  render();window.scrollTo(0,0);
+}
+document.getElementById("startBtn").onclick=function(){
+  var v=document.getElementById("nameIn").value.trim();
+  if(!v){document.getElementById("nameIn").focus();return}
+  S.name=v;save();enter();
+};
+document.getElementById("nameIn").onkeydown=function(e){if(e.key==="Enter")document.getElementById("startBtn").click()};
+document.getElementById("notYou").onclick=function(){
+  S.name="";save();
+  document.getElementById("app").style.display="none";
+  document.getElementById("welcome").style.display="flex";
+  document.getElementById("nameIn").value="";document.getElementById("nameIn").focus();
+};
+document.getElementById("themeBtn").onclick=function(){
+  S.theme=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";save();theme(S.theme);
+};
+document.querySelector("main").addEventListener("click",function(e){
+  var el=e.target;
+  if(el.matches&&el.matches("input[data-k]")){
+    e.stopPropagation();
+    if(el.checked)S.done[el.dataset.k]=1;else delete S.done[el.dataset.k];
+    save();var tp=el.closest(".topic");if(tp)tp.classList.toggle("done",el.checked);progress();
+  }
+},true);
+document.querySelector("main").addEventListener("click",function(e){
+  if(e.target.matches&&e.target.matches("input[data-k]"))e.stopPropagation();
+});
+document.querySelector("main").addEventListener("click",function(e){
+  var a=e.target.getAttribute&&e.target.getAttribute("data-act");if(!a)return;
+  var box=e.target.closest(".sol"),ask=box.querySelector('[data-act=ask]'),cf=box.querySelector(".confirm"),pre=box.querySelector("pre");
+  if(a==="ask"){cf.hidden=false;ask.hidden=true}
+  if(a==="keep"){cf.hidden=true;ask.hidden=false}
+  if(a==="reveal"){cf.hidden=true;pre.hidden=false}
+});
+document.querySelector("main").addEventListener("click",function(e){
+  var a=e.target.getAttribute&&e.target.getAttribute("data-fa");if(!a)return;
+  var c=e.target.closest(".lesson"),i=+c.dataset.i,L=LESSONS[i],cf=c.querySelector(".confirm");
+  if(a==="run")termShow(c,(L.bare?[]:SRV).concat(L.run));
+  if(a==="check")checkCode(c,i);
+  if(a==="hint")setMsg(c,"Hint: "+L.hint,true);
+  if(a==="ask")cf.hidden=false;
+  if(a==="keep")cf.hidden=true;
+  if(a==="reveal"){cf.hidden=true;c.querySelector(".fsol").hidden=false}
+});
+load();theme(S.theme);
+if(S.name)enter();
+</script>
+</body>
+</html>
